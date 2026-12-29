@@ -18,7 +18,7 @@ export function Customize({ chart }: { chart: Chart }) {
   const { updateChart } = useVizora();
 
   return (
-    <section aria-labelledby="style-title" className="rounded-2xl border border-border bg-card shadow-soft">
+    <section aria-labelledby="style-title">
       <div className="px-5 pt-5 sm:px-6">
         <h2 id="style-title" className="font-display text-lg font-bold tracking-tight">
           Customize

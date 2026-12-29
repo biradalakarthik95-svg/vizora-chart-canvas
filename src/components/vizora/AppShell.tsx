@@ -136,7 +136,7 @@ function SidebarBody({
                     type="button"
                     aria-label={`Delete ${chart.title || "Untitled chart"}`}
                     onClick={() => onAskDelete(chart.id)}
-                    className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-lg:opacity-100"
+                    className="absolute right-1.5 top-1.5 flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-xl:opacity-100"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -199,15 +199,15 @@ export function AppShell({
   return (
     <ShellContext.Provider value={{ askDelete: setPendingDelete }}>
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 border-r border-border bg-sidebar lg:block">
+      <aside className="sticky top-0 hidden h-screen w-68 shrink-0 border-r border-border bg-sidebar xl:block">
         <SidebarBody onNavigate={() => undefined} onAskDelete={setPendingDelete} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 xl:px-8">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon" className="shrink-0 xl:hidden" aria-label="Open menu">
                 <Menu />
               </Button>
             </SheetTrigger>

@@ -66,7 +66,7 @@ export function DataEditor({ chart }: { chart: Chart }) {
   }).length;
 
   return (
-    <section aria-labelledby="data-title" className="rounded-2xl border border-border bg-card shadow-soft">
+    <section aria-labelledby="data-title">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-6">
         <div>
           <h2 id="data-title" className="font-display text-lg font-bold tracking-tight">

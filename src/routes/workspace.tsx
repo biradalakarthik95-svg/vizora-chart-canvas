@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
-import { Copy, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Copy, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,9 @@ function WorkspaceContent() {
   const { profile, charts, addChart, selectChart, duplicateChart } = useVizora();
   const { askDelete } = useShell();
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = charts.filter((c) => (c.title.trim() || "Untitled chart").toLowerCase().includes(needle));
 
   const createChart = () => {
     addChart();
@@ -77,8 +81,29 @@ function WorkspaceContent() {
           </Button>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {charts.map((chart) => {
+        <>
+        <div className="relative mt-7 max-w-sm">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search your charts"
+            aria-label="Search your charts"
+            className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-3 text-sm shadow-soft transition-colors placeholder:text-muted-foreground/70 hover:border-primary/40 focus-visible:border-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-primary/20"
+          />
+        </div>
+        {shown.length === 0 && (
+          <div className="mt-6 rounded-2xl border border-dashed border-input bg-card px-6 py-12 text-center">
+            <p className="font-semibold">No chart is called “{query.trim()}”</p>
+            <p className="mt-1 text-sm text-muted-foreground">Try another name, or clear the search to see everything.</p>
+            <Button variant="outline" className="mt-4 rounded-lg bg-card" onClick={() => setQuery("")}>
+              Clear search
+            </Button>
+          </div>
+        )}
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {shown.map((chart) => {
             const Icon = TYPE_ICON[chart.type];
             const count = chartPoints(chart.rows).length;
             const title = chart.title.trim() || "Untitled chart";
@@ -136,6 +161,7 @@ function WorkspaceContent() {
             );
           })}
         </ul>
+        </>
       )}
     </div>
   );

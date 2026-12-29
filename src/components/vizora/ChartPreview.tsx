@@ -20,17 +20,8 @@ import {
   formatValue,
   summarize,
   type Chart,
-  type ChartType,
 } from "@/lib/vizora/data";
-import { cn } from "@/lib/utils";
-
-import { TYPE_ICON } from "./AppShell";
-
-const TYPES: Array<{ id: ChartType; label: string }> = [
-  { id: "bar", label: "Bar" },
-  { id: "line", label: "Line" },
-  { id: "area", label: "Area" },
-];
+import { useVizora } from "./store";
 
 function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(false);
@@ -77,15 +68,14 @@ interface TipProps {
 export function ChartPreview({
   chart,
   hostRef,
-  onTypeChange,
 }: {
   chart: Chart;
   hostRef: RefObject<HTMLDivElement | null>;
-  onTypeChange: (type: ChartType) => void;
 }) {
   const points = useMemo(() => chartPoints(chart.rows), [chart.rows]);
   const stats = useMemo(() => summarize(points), [points]);
   const reduced = useReducedMotion();
+  const { profile } = useVizora();
   const gradientId = `vz-fill-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const seriesName = chart.valueLabel.trim() || "Value";
   const hasNegative = points.some((p) => p.value < 0);
@@ -117,39 +107,22 @@ export function ChartPreview({
 
   return (
     <section aria-labelledby="preview-title" className="rounded-2xl border border-border bg-card shadow-soft">
-      <div className="flex flex-wrap items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Live preview</p>
-          <h2 id="preview-title" className="mt-1 truncate font-display text-xl font-bold tracking-tight">
-            {chart.title.trim() || "Untitled chart"}
-          </h2>
-        </div>
-        <div role="group" aria-label="Chart type" className="flex rounded-xl bg-muted p-1">
-          {TYPES.map((type) => {
-            const Icon = TYPE_ICON[type.id];
-            const selected = chart.type === type.id;
-            return (
-              <button
-                key={type.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => onTypeChange(type.id)}
-                className={cn(
-                  "flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-all active:scale-[0.97]",
-                  selected
-                    ? "bg-primary text-primary-foreground shadow-soft"
-                    : "text-muted-foreground hover:bg-card hover:text-foreground",
-                )}
-              >
-                <Icon className="size-4" />
-                {type.label}
-              </button>
-            );
-          })}
-        </div>
+      <div className="px-5 pt-5 sm:px-7 sm:pt-6">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <span className="size-2 rounded-full bg-success" aria-hidden="true" /> Live preview
+        </p>
+        <h2 id="preview-title" className="mt-2 font-display text-2xl font-extrabold leading-tight tracking-tight">
+          {chart.title.trim() || "Untitled chart"}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {chart.valueLabel.trim() || "Values"}
+          {chart.format === "currency" ? ` in ${chart.currency}` : chart.format === "percent" ? " in percent" : ""}
+          {" · "}
+          {points.length} {points.length === 1 ? "category" : "categories"}
+        </p>
       </div>
 
-      <div ref={hostRef} className="h-[300px] px-2 pt-4 sm:h-[380px] sm:px-4">
+      <div ref={hostRef} className="h-[300px] px-2 pt-3 sm:h-[360px] sm:px-4">
         {points.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 text-center">
             <span className="flex size-14 items-center justify-center rounded-2xl bg-accent text-primary">
@@ -250,6 +223,10 @@ export function ChartPreview({
           </ResponsiveContainer>
         )}
       </div>
+
+      <p className="px-5 pb-4 pt-1 text-xs text-muted-foreground sm:px-7">
+        Chart: {profile?.name ?? "You"} · Made with Vizora
+      </p>
 
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-b-2xl border-t border-border bg-border sm:grid-cols-4">
         {[
