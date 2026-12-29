@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Vizora architecture
+
+- App state (profile, charts, undo history) lives in the React context in `src/components/vizora/store.tsx` and is saved to browser localStorage; no backend or sign-in. Why: the user asked for a browser-only tool.
+- Pure data rules (parsing, validation, CSV, value formatting) live in `src/lib/vizora/data.ts` with tests in `src/test/vizora-data.test.ts`. Why: they decide what the chart shows and exports.
+- Colours drawn inside the chart SVG are concrete hex constants, not CSS variables. Why: exported SVG files must open correctly outside the app.
